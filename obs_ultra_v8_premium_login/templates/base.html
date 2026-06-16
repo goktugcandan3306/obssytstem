@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>OBS Ultra</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<script>
+(function(){
+    const saved = localStorage.getItem("obs-theme");
+    if(saved === "dark"){ document.documentElement.classList.add("dark-mode"); }
+})();
+function toggleTheme(){
+    document.documentElement.classList.toggle("dark-mode");
+    localStorage.setItem("obs-theme", document.documentElement.classList.contains("dark-mode") ? "dark" : "light");
+}
+</script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">🎓</div>
+            <div><h2>OBS Ultra</h2><p>Akademik Yönetim Sistemi</p></div>
+        </div>
+
+        {% if session.get("user_id") %}
+        <nav class="nav-menu">
+            {% if session.get("role") == "admin" %}
+                <a href="{{ url_for('admin_dashboard', page='dashboard') }}" class="nav-link {% if page == 'dashboard' %}active{% endif %}">📊 Dashboard</a>
+                <a href="{{ url_for('admin_dashboard', page='users') }}" class="nav-link {% if page == 'users' %}active{% endif %}">👥 Kullanıcı Yönetimi</a>
+                <a href="{{ url_for('admin_dashboard', page='courses') }}" class="nav-link {% if page == 'courses' %}active{% endif %}">📚 Ders Atama</a>
+            {% elif session.get("role") == "teacher" %}
+                <a href="{{ url_for('teacher_dashboard') }}" class="nav-link active">📊 Dashboard</a>
+                <a href="{{ url_for('teacher_dashboard') }}" class="nav-link">📚 Verilen Dersler</a>
+                <a href="{{ url_for('teacher_dashboard') }}" class="nav-link">📝 Not Girişi</a>
+            {% elif session.get("role") == "student" %}
+                <a href="{{ url_for('student_dashboard') }}" class="nav-link active">📊 Dashboard</a>
+                <a href="{{ url_for('student_dashboard') }}#dersler" class="nav-link">📚 Derslerim</a>
+                <a href="{{ url_for('student_dashboard') }}#analiz" class="nav-link">📈 Not Analizi</a>
+            {% endif %}
+        </nav>
+        <div class="sidebar-footer">
+            <div class="system-card">
+                <b>Python Backend</b>
+                <span>Flask + SQLite + Chart.js</span>
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-btn">🚪 Çıkış Yap</a>
+        </div>
+        {% else %}
+        <div class="sidebar-guest">
+            <p>Güvenli giriş sistemi</p>
+            <span>Python Flask + SQLite</span>
+        </div>
+        {% endif %}
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">Öğrenci Bilgi Sistemi</span>
+                <h1>{% block page_title %}OBS Ultra{% endblock %}</h1>
+            </div>
+            {% if session.get("username") %}
+            <button class="theme-toggle" onclick="toggleTheme()">🌙 / ☀️</button>
+            <div class="profile-card">
+                <div class="avatar">{{ session.get("username")[0]|upper }}</div>
+                <div><b>{{ session.get("username") }}</b><p>{{ session.get("role") }}</p></div>
+            </div>
+            {% endif %}
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="message">
+                    {% for msg in messages %}<p>{{ msg }}</p>{% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

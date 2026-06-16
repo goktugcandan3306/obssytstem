@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block page_title %}Öğrenci Paneli{% endblock %}
+{% block content %}
+
+{% set total = namespace(value=0) %}
+{% set passed = namespace(value=0) %}
+{% set total_absence = namespace(value=0) %}
+
+{% for c in courses %}
+    {% set avg = calculate_average(c.midterm, c.final, c.project, c.presentation) %}
+    {% set total.value = total.value + avg %}
+    {% set total_absence.value = total_absence.value + c.absence %}
+    {% if avg >= 50 %}
+        {% set passed.value = passed.value + 1 %}
+    {% endif %}
+{% endfor %}
+
+{% if courses|length > 0 %}
+    {% set general_avg = (total.value / courses|length) %}
+{% else %}
+    {% set general_avg = 0 %}
+{% endif %}
+
+<section class="welcome-card student-profile-card">
+    <div>
+        <span class="eyebrow">Hoş geldiniz</span>
+        <h2>{{ student.name }} {{ student.surname }}</h2>
+        <p>{{ student.student_no }} · {{ student.department }}</p>
+    </div>
+    <div class="big-score">
+        <span>Genel Ortalama</span>
+        <b>{{ "%.2f"|format(general_avg) }}</b>
+    </div>
+
+    <div class="profile-actions">
+        <a class="small-btn" href="{{ url_for('student_transcript') }}" target="_blank">🧾 Transcript / PDF</a>
+    </div>
+</section>
+
+<section class="stats-grid four">
+    <div class="stat-card blue"><span>📚</span><p>Toplam Ders</p><h2>{{ courses|length }}</h2></div>
+    <div class="stat-card green"><span>✅</span><p>Geçilen Ders</p><h2>{{ passed.value }}</h2></div>
+    <div class="stat-card orange"><span>📌</span><p>Devamsızlık</p><h2>{{ total_absence.value }}</h2></div>
+    <div class="stat-card purple"><span>🏆</span><p>Harf Başarı</p><h2>{{ letter_grade(general_avg) }}</h2></div>
+</section>
+
+<section class="dashboard-grid" id="analiz">
+    <div class="pro-card">
+        <div class="card-header">
+            <h2>Ders Başarı Analizi</h2>
+            <p>Derslere göre ortalama puanlar</p>
+        </div>
+        <canvas id="courseChart"></canvas>
+    </div>
+
+    <div class="pro-card">
+        <div class="card-header">
+            <h2>Başarı Özeti</h2>
+            <p>Geçilen ve kalan ders dağılımı</p>
+        </div>
+        <canvas id="successChart"></canvas>
+    </div>
+</section>
+
+<section class="pro-card" id="dersler">
+    <div class="card-header">
+        <h2>Aldığım Dersler</h2>
+        <p>Not, devamsızlık, ortalama ve harf notu bilgileri</p>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>Ders Kodu</th>
+                <th>Ders Adı</th>
+                <th>Devamsızlık</th>
+                <th>Ortalama</th>
+                <th>Harf</th>
+                <th>Durum</th>
+                <th>Detay</th>
+            </tr>
+            {% for course in courses %}
+                {% set avg = calculate_average(course.midterm, course.final, course.project, course.presentation) %}
+            <tr>
+                <td><b>{{ course.course_code }}</b></td>
+                <td>{{ course.course_name }}</td>
+                <td>{{ course.absence }} saat</td>
+                <td>{{ avg }}</td>
+                <td><span class="grade-pill">{{ letter_grade(avg) }}</span></td>
+                <td>
+                    {% if avg >= 50 %}
+                        <span class="status success">Geçti</span>
+                    {% else %}
+                        <span class="status danger">Kaldı</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a class="small-btn" href="{{ url_for('student_course', enrollment_id=course.enrollment_id) }}">Detay</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</section>
+
+<script>
+const courseLabels = [{% for c in courses %}"{{ c.course_code }}"{% if not loop.last %},{% endif %}{% endfor %}];
+const courseAverages = [{% for c in courses %}{{ calculate_average(c.midterm, c.final, c.project, c.presentation) }}{% if not loop.last %},{% endif %}{% endfor %}];
+
+new Chart(document.getElementById("courseChart"), {
+    type: "bar",
+    data: {
+        labels: courseLabels,
+        datasets: [{
+            label: "Ortalama",
+            data: courseAverages,
+            borderRadius: 12,
+            backgroundColor: ["#2563eb", "#16a34a", "#f97316", "#7c3aed", "#0891b2"]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, max: 100 } }
+    }
+});
+
+new Chart(document.getElementById("successChart"), {
+    type: "doughnut",
+    data: {
+        labels: ["Geçilen Ders", "Kalan Ders"],
+        datasets: [{
+            data: [{{ passed.value }}, {{ courses|length - passed.value }}],
+            backgroundColor: ["#16a34a", "#ef4444"],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        cutout: "70%"
+    }
+});
+</script>
+
+{% endblock %}

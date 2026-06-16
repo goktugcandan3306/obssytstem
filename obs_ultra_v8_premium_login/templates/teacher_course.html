@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block page_title %}Not Giriş Paneli{% endblock %}
+{% block content %}
+
+<section class="welcome-card">
+    <div>
+        <span class="eyebrow">Akademisyen İşlemleri</span>
+        <h2>{{ course.course_code }} - {{ course.course_name }}</h2>
+        <p>Bu dersi alan öğrenciler için not ve devamsızlık girişi</p>
+    </div>
+    <div class="big-score">
+        <span>Öğrenci</span>
+        <b>{{ students|length }}</b>
+    </div>
+</section>
+
+<section class="pro-card">
+    <div class="card-header">
+        <h2>Öğrenci Listesi ve Not Girişi</h2>
+        <p>Değerleri değiştirip Kaydet butonuna basarak notları güncelleyebilirsiniz.</p>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>No</th>
+                <th>Ad Soyad</th>
+                <th>Devamsızlık</th>
+                <th>Vize</th>
+                <th>Final</th>
+                <th>Proje</th>
+                <th>Sunum</th>
+                <th>Ortalama</th>
+                <th>Harf</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+            </tr>
+
+            {% for s in students %}
+                {% set avg = calculate_average(s.midterm, s.final, s.project, s.presentation) %}
+            <tr>
+                <form method="POST" action="{{ url_for('update_grade', enrollment_id=s.enrollment_id) }}">
+                    <td><b>{{ s.student_no }}</b></td>
+                    <td>
+                        <a href="{{ url_for('teacher_student_page', student_id=s.student_id) }}">
+                            {{ s.name }} {{ s.surname }}
+                        </a>
+                    </td>
+                    <td><input type="number" min="0" name="absence" value="{{ s.absence }}"></td>
+                    <td><input type="number" min="0" max="100" name="midterm" value="{{ s.midterm }}"></td>
+                    <td><input type="number" min="0" max="100" name="final" value="{{ s.final }}"></td>
+                    <td><input type="number" min="0" max="100" name="project" value="{{ s.project }}"></td>
+                    <td><input type="number" min="0" max="100" name="presentation" value="{{ s.presentation }}"></td>
+                    <td><b>{{ avg }}</b></td>
+                    <td><span class="grade-pill">{{ letter_grade(avg) }}</span></td>
+                    <td>
+                        {% if avg >= 50 %}
+                            <span class="status success">Geçti</span>
+                        {% else %}
+                            <span class="status danger">Kaldı</span>
+                        {% endif %}
+                    </td>
+                    <td><button type="submit" class="small-btn">Kaydet</button></td>
+                </form>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</section>
+
+{% endblock %}

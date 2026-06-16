@@ -1,0 +1,88 @@
+
+{% extends "base.html" %}
+{% block page_title %}Giriş Ekranı{% endblock %}
+{% block content %}
+
+<div class="login-stage">
+    <div class="login-glow glow-one"></div>
+    <div class="login-glow glow-two"></div>
+    <div class="login-glow glow-three"></div>
+
+    <section class="login-showcase">
+        <div class="showcase-content">
+            <div class="product-badge">
+                <span>🎓</span>
+                <b>OBS Ultra v8</b>
+            </div>
+
+            <h1>Modern öğrenci bilgi sistemi</h1>
+            <p>
+                Öğrenci, akademisyen ve admin panellerini tek çatı altında toplayan;
+                ders, not, devamsızlık, grafik ve transcript yönetimi sunan profesyonel OBS çözümü.
+            </p>
+
+            <div class="showcase-grid">
+                <div class="showcase-item">
+                    <span>📊</span>
+                    <div>
+                        <b>Analitik Dashboard</b>
+                        <small>Grafik destekli özetler</small>
+                    </div>
+                </div>
+
+                <div class="showcase-item">
+                    <span>👥</span>
+                    <div>
+                        <b>Rol Tabanlı Sistem</b>
+                        <small>Admin, hoca ve öğrenci</small>
+                    </div>
+                </div>
+
+                <div class="showcase-item">
+                    <span>🧾</span>
+                    <div>
+                        <b>Transcript Çıktısı</b>
+                        <small>PDF olarak kaydetme</small>
+                    </div>
+                </div>
+
+                <div class="showcase-item">
+                    <span>🌙</span>
+                    <div>
+                        <b>Tema Desteği</b>
+                        <small>Dark / Light mode</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="login-panel">
+            <div class="panel-top">
+                <div class="login-symbol">🎓</div>
+                <div>
+                    <h2>OBS Ultra</h2>
+                    <p>Sisteme güvenli giriş yap.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="login-form">
+                <label>Kullanıcı Adı</label>
+                <input type="text" name="username" placeholder="admin / hoca / ogrenci" required>
+
+                <label>Şifre</label>
+                <input type="password" name="password" placeholder="1234" required>
+
+                <button type="submit" class="primary-btn login-submit">Giriş Yap</button>
+            </form>
+
+            <div class="demo-box refined-demo">
+                <h3>Demo Hesaplar</h3>
+                <div class="demo-line"><span>Admin</span><b>admin / 1234</b></div>
+                <div class="demo-line"><span>Hoca</span><b>hoca / 1234</b></div>
+                <div class="demo-line"><span>Öğrenci</span><b>ogrenci / 1234</b></div>
+            </div>
+        </aside>
+    </section>
+</div>
+
+{% endblock %}

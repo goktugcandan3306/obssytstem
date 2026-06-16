@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block page_title %}Ders Detayı{% endblock %}
+{% block content %}
+
+{% set avg = calculate_average(data.midterm, data.final, data.project, data.presentation) %}
+
+<section class="welcome-card">
+    <div>
+        <span class="eyebrow">Ders Detayı</span>
+        <h2>{{ data.course_code }} - {{ data.course_name }}</h2>
+        <p>Devamsızlık: {{ data.absence }} saat</p>
+    </div>
+    <div class="big-score">
+        <span>Harf Notu</span>
+        <b>{{ letter_grade(avg) }}</b>
+    </div>
+</section>
+
+<section class="stats-grid four">
+    <div class="stat-card blue"><span>📝</span><p>Vize</p><h2>{{ data.midterm }}</h2></div>
+    <div class="stat-card green"><span>📘</span><p>Final</p><h2>{{ data.final }}</h2></div>
+    <div class="stat-card orange"><span>💼</span><p>Proje</p><h2>{{ data.project }}</h2></div>
+    <div class="stat-card purple"><span>🎤</span><p>Sunum</p><h2>{{ data.presentation }}</h2></div>
+</section>
+
+<section class="dashboard-grid">
+    <div class="pro-card">
+        <div class="card-header">
+            <h2>Not Grafiği</h2>
+            <p>Vize, final, proje ve sunum karşılaştırması</p>
+        </div>
+        <canvas id="gradeChart"></canvas>
+    </div>
+
+    <div class="pro-card center-card">
+        <span class="eyebrow">Ders Ortalaması</span>
+        <h2 class="mega-score">{{ avg }}</h2>
+        <p>Ortalama = Vize %30 + Final %40 + Proje %20 + Sunum %10</p>
+        <span class="grade-pill big">{{ letter_grade(avg) }}</span>
+    </div>
+</section>
+
+<section class="pro-card">
+    <div class="card-header">
+        <h2>Not Bilgileri</h2>
+        <p>Bu derse ait tüm değerlendirme kalemleri</p>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>Vize</th>
+                <th>Final</th>
+                <th>Proje</th>
+                <th>Sunum</th>
+                <th>Ortalama</th>
+                <th>Harf Notu</th>
+            </tr>
+            <tr>
+                <td>{{ data.midterm }}</td>
+                <td>{{ data.final }}</td>
+                <td>{{ data.project }}</td>
+                <td>{{ data.presentation }}</td>
+                <td><b>{{ avg }}</b></td>
+                <td><span class="grade-pill">{{ letter_grade(avg) }}</span></td>
+            </tr>
+        </table>
+    </div>
+</section>
+
+<script>
+new Chart(document.getElementById("gradeChart"), {
+    type: "radar",
+    data: {
+        labels: ["Vize", "Final", "Proje", "Sunum"],
+        datasets: [{
+            label: "Not",
+            data: [{{ data.midterm }}, {{ data.final }}, {{ data.project }}, {{ data.presentation }}],
+            backgroundColor: "rgba(37, 99, 235, 0.20)",
+            borderColor: "#2563eb",
+            pointBackgroundColor: "#2563eb"
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            r: {
+                beginAtZero: true,
+                max: 100
+            }
+        }
+    }
+});
+</script>
+
+{% endblock %}

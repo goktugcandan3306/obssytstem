@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% block page_title %}
+{% if page == "users" %}Kullanıcı Yönetimi{% elif page == "courses" %}Ders Atama{% else %}Admin Dashboard{% endif %}
+{% endblock %}
+{% block content %}
+
+{% if page == "dashboard" %}
+<section class="welcome-card ultra-hero">
+    <div>
+        <span class="eyebrow">Yönetim Merkezi</span>
+        <h2>OBS Ultra Admin Paneli</h2>
+        <p>Öğrenci, akademisyen, ders ve kayıt süreçlerini tek merkezden yönetin.</p>
+    </div>
+    <div class="big-score"><span>Sistem Durumu</span><b>Aktif</b></div>
+</section>
+
+<section class="stats-grid four">
+    <a class="stat-card blue clickable-card" href="{{ url_for('admin_dashboard', page='users') }}"><span>👨‍🎓</span><p>Öğrenci</p><h2>{{ students|length }}</h2></a>
+    <a class="stat-card green clickable-card" href="{{ url_for('admin_dashboard', page='users') }}"><span>👨‍🏫</span><p>Akademisyen</p><h2>{{ teachers|length }}</h2></a>
+    <a class="stat-card orange clickable-card" href="{{ url_for('admin_dashboard', page='courses') }}"><span>📚</span><p>Ders</p><h2>{{ courses|length }}</h2></a>
+    <a class="stat-card purple clickable-card" href="{{ url_for('admin_dashboard', page='courses') }}"><span>🔗</span><p>Ders Kaydı</p><h2>{{ enrollments|length }}</h2></a>
+</section>
+
+<section class="dashboard-grid">
+    <div class="pro-card">
+        <div class="card-header"><h2>Sistem İstatistikleri</h2><p>Paneldeki ana veri grupları</p></div>
+        <canvas id="adminChart"></canvas>
+    </div>
+    <div class="pro-card">
+        <div class="card-header"><h2>Hızlı Yönetim</h2><p>En sık kullanılan admin işlemleri</p></div>
+        <div class="quick-list link-list">
+            <a href="{{ url_for('admin_dashboard', page='users') }}">👥 Kullanıcıları yönet</a>
+            <a href="{{ url_for('admin_dashboard', page='courses') }}">📚 Ders oluştur ve hocaya ata</a>
+            <a href="{{ url_for('admin_dashboard', page='courses') }}">🔗 Öğrenciyi derse kaydet</a>
+            <a href="{{ url_for('admin_dashboard', page='users') }}">🧾 Öğrenci ve akademisyen listesi</a>
+        </div>
+    </div>
+</section>
+
+<section class="pro-card">
+    <div class="card-header"><h2>Son Ders Kayıtları</h2><p>Sistemdeki güncel ders-öğrenci bağlantıları</p></div>
+    <div class="table-wrap">
+        <table>
+            <tr><th>Öğrenci</th><th>Ders</th><th>Devamsızlık</th><th>Ortalama</th><th>Harf</th></tr>
+            {% for e in enrollments[:8] %}
+                {% set avg = calculate_average(e.midterm, e.final, e.project, e.presentation) %}
+                <tr>
+                    <td>{{ e.student_no }} - {{ e.name }} {{ e.surname }}</td>
+                    <td>{{ e.course_code }} - {{ e.course_name }}</td>
+                    <td>{{ e.absence }} saat</td>
+                    <td>{{ avg }}</td>
+                    <td><span class="grade-pill">{{ letter_grade(avg) }}</span></td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+</section>
+
+<script>
+new Chart(document.getElementById("adminChart"), {
+    type: "bar",
+    data: {
+        labels: ["Öğrenci", "Akademisyen", "Ders", "Ders Kaydı"],
+        datasets: [{label: "Sayı", data: [{{ students|length }}, {{ teachers|length }}, {{ courses|length }}, {{ enrollments|length }}], backgroundColor: ["#2563eb", "#16a34a", "#f97316", "#7c3aed"], borderRadius: 16}]
+    },
+    options: {responsive: true, plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}
+});
+</script>
+{% endif %}
+
+
+{% if page == "users" %}
+<section class="welcome-card">
+    <div>
+        <span class="eyebrow">Kullanıcı Yönetimi</span>
+        <h2>Öğrenci ve Akademisyen Merkezi</h2>
+        <p>Kullanıcı oluşturma, listeleme ve silme işlemleri burada yapılır.</p>
+    </div>
+    <div class="big-score"><span>Toplam Kullanıcı</span><b>{{ students|length + teachers|length }}</b></div>
+</section>
+
+<section class="form-grid">
+    <div class="pro-card form-premium">
+        <h2>👨‍🎓 Öğrenci Ekle</h2>
+        <form method="POST" action="{{ url_for('add_student') }}">
+            <input name="username" placeholder="Kullanıcı adı" required>
+            <input name="password" placeholder="Şifre" required>
+            <input name="student_no" placeholder="Öğrenci No" required>
+            <input name="name" placeholder="Ad" required>
+            <input name="surname" placeholder="Soyad" required>
+            <input name="department" placeholder="Bölüm" required>
+            <button class="primary-btn">Öğrenci Ekle</button>
+        </form>
+    </div>
+    <div class="pro-card form-premium">
+        <h2>👨‍🏫 Akademisyen Ekle</h2>
+        <form method="POST" action="{{ url_for('add_teacher') }}">
+            <input name="username" placeholder="Kullanıcı adı" required>
+            <input name="password" placeholder="Şifre" required>
+            <input name="name" placeholder="Ad" required>
+            <input name="surname" placeholder="Soyad" required>
+            <input name="title" placeholder="Ünvan" required>
+            <button class="primary-btn">Akademisyen Ekle</button>
+        </form>
+    </div>
+</section>
+
+<section class="dashboard-grid">
+    <div class="pro-card">
+        <div class="card-header"><h2>Öğrenci Listesi</h2><p>Sisteme kayıtlı öğrenciler</p></div>
+        <input class="search-input" onkeyup="filterTable(this, 'studentTable')" placeholder="Öğrenci ara...">
+        <div class="table-wrap"><table id="studentTable">
+            <tr><th>No</th><th>Ad Soyad</th><th>Bölüm</th><th>İşlem</th></tr>
+            {% for s in students %}
+            <tr>
+                <td><b>{{ s.student_no }}</b></td>
+                <td>{{ s.name }} {{ s.surname }}</td>
+                <td>{{ s.department }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('delete_student', student_id=s.id) }}" onsubmit="return confirm('Bu öğrenciyi silmek istediğine emin misin?');">
+                        <button class="danger-btn">Sil</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table></div>
+    </div>
+    <div class="pro-card">
+        <div class="card-header"><h2>Akademisyen Listesi</h2><p>Sisteme kayıtlı akademisyenler</p></div>
+        <input class="search-input" onkeyup="filterTable(this, 'teacherTable')" placeholder="Akademisyen ara...">
+        <div class="table-wrap"><table id="teacherTable">
+            <tr><th>Ünvan</th><th>Ad Soyad</th><th>İşlem</th></tr>
+            {% for t in teachers %}
+            <tr>
+                <td><b>{{ t.title }}</b></td>
+                <td>{{ t.name }} {{ t.surname }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('delete_teacher', teacher_id=t.id) }}" onsubmit="return confirm('Bu akademisyeni ve ona bağlı dersleri silmek istediğine emin misin?');">
+                        <button class="danger-btn">Sil</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table></div>
+    </div>
+</section>
+{% endif %}
+
+
+{% if page == "courses" %}
+<section class="welcome-card">
+    <div>
+        <span class="eyebrow">Ders Atama</span>
+        <h2>Ders ve Kayıt Yönetimi</h2>
+        <p>Ders oluşturma, hocaya atama ve öğrenciyi derse kaydetme işlemleri.</p>
+    </div>
+    <div class="big-score"><span>Ders Kaydı</span><b>{{ enrollments|length }}</b></div>
+</section>
+
+<section class="form-grid">
+    <div class="pro-card form-premium">
+        <h2>📚 Ders Ekle ve Hocaya Ata</h2>
+        <form method="POST" action="{{ url_for('add_course') }}">
+            <input name="course_code" placeholder="Ders Kodu" required>
+            <input name="course_name" placeholder="Ders Adı" required>
+            <select name="teacher_id" required>
+                {% for t in teachers %}<option value="{{ t.id }}">{{ t.title }} {{ t.name }} {{ t.surname }}</option>{% endfor %}
+            </select>
+            <button class="primary-btn">Ders Ekle</button>
+        </form>
+    </div>
+    <div class="pro-card form-premium">
+        <h2>🔗 Öğrenciyi Derse Kaydet</h2>
+        <form method="POST" action="{{ url_for('enroll_student') }}">
+            <select name="student_id" required>
+                {% for s in students %}<option value="{{ s.id }}">{{ s.student_no }} - {{ s.name }} {{ s.surname }}</option>{% endfor %}
+            </select>
+            <select name="course_id" required>
+                {% for c in courses %}<option value="{{ c.id }}">{{ c.course_code }} - {{ c.course_name }}</option>{% endfor %}
+            </select>
+            <button class="primary-btn">Derse Kaydet</button>
+        </form>
+    </div>
+</section>
+
+<section class="dashboard-grid">
+    <div class="pro-card">
+        <div class="card-header"><h2>Sistemdeki Dersler</h2><p>Admin tarafından oluşturulan ve akademisyenlere atanan dersler</p></div>
+        <input class="search-input" onkeyup="filterTable(this, 'courseTable')" placeholder="Ders ara...">
+        <div class="table-wrap"><table id="courseTable">
+            <tr><th>Ders Kodu</th><th>Ders Adı</th><th>Akademisyen</th><th>İşlem</th></tr>
+            {% for c in courses %}
+            <tr>
+                <td><b>{{ c.course_code }}</b></td>
+                <td>{{ c.course_name }}</td>
+                <td>{{ c.teacher_name }} {{ c.teacher_surname }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('delete_course', course_id=c.id) }}" onsubmit="return confirm('Bu dersi ve kayıtlarını silmek istediğine emin misin?');">
+                        <button class="danger-btn">Sil</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table></div>
+    </div>
+    <div class="pro-card">
+        <div class="card-header"><h2>Ders Kayıtları</h2><p>Öğrencilerin kayıtlı olduğu dersler</p></div>
+        <input class="search-input" onkeyup="filterTable(this, 'enrollTable')" placeholder="Ders kaydı ara...">
+        <div class="table-wrap"><table id="enrollTable">
+            <tr><th>Öğrenci</th><th>Ders</th><th>Devamsızlık</th><th>İşlem</th></tr>
+            {% for e in enrollments %}
+            <tr>
+                <td>{{ e.student_no }} - {{ e.name }} {{ e.surname }}</td>
+                <td>{{ e.course_code }}</td>
+                <td>{{ e.absence }} saat</td>
+                <td>
+                    <form method="POST" action="{{ url_for('delete_enrollment', enrollment_id=e.id) }}" onsubmit="return confirm('Bu ders kaydını silmek istediğine emin misin?');">
+                        <button class="danger-btn">Sil</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table></div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+<script>
+function filterTable(input, tableId) {
+    const filter = input.value.toLowerCase();
+    const rows = document.querySelectorAll("#" + tableId + " tr");
+    rows.forEach((row, index) => {
+        if (index === 0) return;
+        row.style.display = row.innerText.toLowerCase().includes(filter) ? "" : "none";
+    });
+}
+</script>

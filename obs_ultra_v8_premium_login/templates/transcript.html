@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Transcript</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 30px; color: #111827; }
+        .header { display:flex; justify-content:space-between; border-bottom:3px solid #2563eb; padding-bottom:20px; }
+        h1 { color:#2563eb; margin:0; }
+        .info { margin:25px 0; padding:15px; background:#f1f5f9; border-radius:12px; }
+        table { width:100%; border-collapse:collapse; margin-top:20px; }
+        th,td { border:1px solid #cbd5e1; padding:10px; text-align:left; }
+        th { background:#dbeafe; }
+        .grade { font-weight:bold; color:#166534; }
+        .print { margin-bottom:20px; }
+        button { padding:10px 16px; border:none; background:#2563eb; color:white; border-radius:8px; cursor:pointer; }
+        @media print { .print { display:none; } }
+    </style>
+</head>
+<body>
+    <div class="print">
+        <button onclick="window.print()">PDF Olarak Kaydet / Yazdır</button>
+    </div>
+
+    <div class="header">
+        <div>
+            <h1>OBS Ultra Transcript</h1>
+            <p>Öğrenci ders ve başarı dökümü</p>
+        </div>
+        <div>
+            <b>Tarih:</b> {{ now if now else "" }}
+        </div>
+    </div>
+
+    <div class="info">
+        <p><b>Ad Soyad:</b> {{ student.name }} {{ student.surname }}</p>
+        <p><b>Öğrenci No:</b> {{ student.student_no }}</p>
+        <p><b>Bölüm:</b> {{ student.department }}</p>
+    </div>
+
+    <table>
+        <tr>
+            <th>Ders Kodu</th>
+            <th>Ders Adı</th>
+            <th>Vize</th>
+            <th>Final</th>
+            <th>Proje</th>
+            <th>Sunum</th>
+            <th>Devamsızlık</th>
+            <th>Ortalama</th>
+            <th>Harf</th>
+        </tr>
+        {% for c in courses %}
+            {% set avg = calculate_average(c.midterm, c.final, c.project, c.presentation) %}
+        <tr>
+            <td>{{ c.course_code }}</td>
+            <td>{{ c.course_name }}</td>
+            <td>{{ c.midterm }}</td>
+            <td>{{ c.final }}</td>
+            <td>{{ c.project }}</td>
+            <td>{{ c.presentation }}</td>
+            <td>{{ c.absence }}</td>
+            <td>{{ avg }}</td>
+            <td class="grade">{{ letter_grade(avg) }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

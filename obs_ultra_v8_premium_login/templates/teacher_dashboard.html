@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block page_title %}Akademisyen Paneli{% endblock %}
+{% block content %}
+
+<section class="welcome-card">
+    <div>
+        <span class="eyebrow">Hoş geldiniz</span>
+        <h2>{{ teacher.title }} {{ teacher.name }} {{ teacher.surname }}</h2>
+        <p>Dönem içinde verdiğiniz dersler ve öğrenci işlemleri</p>
+    </div>
+    <div class="big-score">
+        <span>Verilen Ders</span>
+        <b>{{ courses|length }}</b>
+    </div>
+</section>
+
+<section class="stats-grid three">
+    <div class="stat-card blue"><span>📚</span><p>Toplam Ders</p><h2>{{ courses|length }}</h2></div>
+    <div class="stat-card green"><span>📝</span><p>Not Girişi</p><h2>Aktif</h2></div>
+    <div class="stat-card purple"><span>👥</span><p>Öğrenci Listesi</p><h2>Hazır</h2></div>
+</section>
+
+<section class="pro-card">
+    <div class="card-header">
+        <h2>Verdiğim Dersler</h2>
+        <p>Derse tıklayarak öğrenci listesi ve not giriş ekranına ulaşabilirsiniz.</p>
+    </div>
+
+    <div class="course-grid">
+        {% for course in courses %}
+        <article class="course-card">
+            <div class="course-icon">📘</div>
+            <h3>{{ course.course_name }}</h3>
+            <p>{{ course.course_code }}</p>
+            <a class="primary-btn" href="{{ url_for('teacher_course', course_id=course.id) }}">Öğrenci Listesi & Not Girişi</a>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}
